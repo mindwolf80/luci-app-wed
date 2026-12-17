@@ -1,0 +1,8 @@
+{
+	"admin/network/firewall/zones": {
+		"action": {
+			"type": "view",
+			"path": "wed/zones"
+		}
+	}
+}

@@ -1,0 +1,14 @@
+#!/bin/sh
+# Start from whatever the driver is set to now, so installing changes nothing.
+
+[ -n "$(uci -q get wed.main)" ] || uci set wed.main=wed
+
+if [ -z "$(uci -q get wed.main.enabled)" ]; then
+	case "$(sed -n 's/^mt7915e.*wed_enable=\([^ ]*\).*/\1/p' /etc/modules.d/mt7915e 2>/dev/null)" in
+		1|y|Y) uci set wed.main.enabled=1 ;;
+		*) uci set wed.main.enabled=0 ;;
+	esac
+	uci commit wed
+fi
+
+exit 0

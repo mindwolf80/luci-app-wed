@@ -1,0 +1,17 @@
+{
+	"luci-app-wed": {
+		"description": "Grant access to the Wireless Ethernet Dispatch switch",
+		"read": {
+			"file": {
+				"/sys/module/mt7915e/parameters/wed_enable": [ "read" ]
+			},
+			"ubus": {
+				"file": [ "read" ]
+			},
+			"uci": [ "wed" ]
+		},
+		"write": {
+			"uci": [ "wed" ]
+		}
+	}
+}

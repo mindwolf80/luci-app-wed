@@ -1,0 +1,40 @@
+#!/bin/sh /etc/rc.common
+# Keep the mt7915e driver option in step with /etc/config/wed.
+# The driver only reads it while loading, so a change needs a reboot.
+
+START=99
+USE_PROCD=1
+
+MODFILE=/etc/modules.d/mt7915e
+
+start_service() {
+	local want have
+
+	[ -f "$MODFILE" ] || return 0
+
+	want="$(uci -q get wed.main.enabled)"
+	case "$want" in
+		0|1) ;;
+		*) return 0 ;;
+	esac
+
+	have="$(sed -n 's/^mt7915e.*wed_enable=\([^ ]*\).*/\1/p' "$MODFILE")"
+	case "$have" in
+		1|y|Y) have=1 ;;
+		*) have=0 ;;
+	esac
+
+	[ "$want" = "$have" ] && return 0
+
+	if grep -q '^mt7915e.*wed_enable=' "$MODFILE"; then
+		sed -i "s/^\(mt7915e.*wed_enable=\)[^ ]*/\1$want/" "$MODFILE"
+	else
+		sed -i "s/^mt7915e.*/& wed_enable=$want/" "$MODFILE"
+	fi
+
+	logger -t wed "wed_enable=$want set in $MODFILE, active after a reboot"
+}
+
+service_triggers() {
+	procd_add_reload_trigger wed
+}
